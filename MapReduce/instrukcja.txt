@@ -1,0 +1,68 @@
+Instrukcja budowy całego projektu:
+1. Rozwinąc panel Maven -> Lifecycle i odpalić "clean" i "package".
+2. Rename TeamSeasonStats-1.0-SNAPSHOT.jar -> TeamSeasonStats.jar
+3. Przygotowanie folderu hdfs_files: hive.hql, pom.xml, run_hive.sql, run_mr.sh, java i jar
+4. Wrzucić pliki input (datasourcy) na bucket
+5. Stawiamy klaster i Apache Airflow (merge.pdf od strony 56)
+'admin': ZSCCKewaWrYYZXqb
+6. Po konfiguracji apache przy łączeniu po PuTTy hasło to: wiktor
+
+UWAGA:
+żeby poprawnie odpalić run_hive.sql:
+sudo apt-get install dos2unix
+dos2unix /home/wiktorwachowski008/airflow/dags/project_files/run_hive.sh
+chmod +x /home/wiktorwachowski008/airflow/dags/project_files/run_hive.sh
+
+Przygotuj Pliki Projektu:
+
+Utwórz lokalnie folder project_files.
+
+Umieść w nim następujące pliki:
+
+TeamSeasonStats.jar (z kroku 1)
+
+TeamSeasonStats.java (dla weryfikacji kodu, Kryterium 24)
+
+pom.xml (dla weryfikacji)
+
+run_mr.sh
+
+hive.hql
+
+run_hive.sh
+
+Wgraj Dane Wejściowe do GCS (Bucket):
+
+Upewnij się, że Twoje dane wejściowe (datasource1 i datasource4) znajdują się na GCS, np.:
+
+gs://<twoj-bucket>/projekt1/input/datasource1/matches00.csv
+
+...
+
+gs://<twoj-bucket>/projekt1/input/datasource4/teams.csv
+
+Uruchom Klaster Dataproc i Airflow:
+
+Użyj kroków z pliku merge.pdf (strony 55-57), aby uruchomić klaster Dataproc i zainstalować na nim Airflow (airflow standalone).
+
+Wdróż Przepływ Airflow:
+
+Połącz się przez SSH z maszyną master klastra.
+
+Utwórz katalogi: mkdir -p ~/airflow/dags/project_files
+
+Wgraj plik projekt1.py (z sekcji 4a) do katalogu ~/airflow/dags/.
+
+Wgraj wszystkie pliki z lokalnego folderu project_files (z kroku 2) do katalogu ~/airflow/dags/project_files/ na maszynie master.
+
+Uruchom Przepływ w Airflow UI:
+
+Otwórz interfejs Airflow (przez tunel SSH, port 8080).
+
+Znajdź DAG project1_workflow_zestaw13_classic.
+
+Uruchom go (Trigger DAG).
+
+Ważne: W oknie uruchamiania musisz dostosować parametry dags_home (na ścieżkę bezwzględną do ~/airflow/dags na maszynie master, np. /home/jankiewicz_krzysztof/airflow/dags) oraz input_dir (na ścieżkę GCS, np. gs://<twoj-bucket>/projekt1/input).
+
+Monitoruj wykonanie. Logi ostatniego zadania (get_output) pokażą finalny wynik JSON (Kryterium 46).
